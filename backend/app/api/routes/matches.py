@@ -171,6 +171,7 @@ def _rank_jobs(job_rows: list, resumes: list[_Resume], base: _Resume | None, mod
                 title=job.title,
                 company=job.company,
                 source=job.source,
+                source_url=job.source_url, company_logo_url=job.company_logo_url,
                 weighted_score=chosen_scored["weighted_score"],
                 similarity_score=chosen_scored["similarity_score"],
                 final_score=chosen_scored["final_score"],
@@ -226,8 +227,8 @@ async def discover_matches(
 
     role_filter_applied = bool(current_user.preferred_roles) and not all_jobs
     query = select(
-        Job.id, Job.title, Job.company, Job.source, Job.parsed_requirements, Job.embedding
-    ).where(
+        Job.id, Job.title, Job.company, Job.source, Job.source_url, Job.company_logo_url, Job.parsed_requirements, Job.embedding
+        ).where(
         Job.embedding.is_not(None),
         or_(Job.owner_id.is_(None), Job.owner_id == current_user.id),
     )

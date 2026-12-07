@@ -48,6 +48,7 @@ class Job(Base):
     company: Mapped[str] = mapped_column(String, nullable=True)
     source: Mapped[str] = mapped_column(String, default="seed")  # "seed" | "scraper:<name>"
     source_url: Mapped[str | None] = mapped_column(String, nullable=True)  # link back to the original listing
+    company_logo_url: Mapped[str | None] = mapped_column(String, nullable=True) 
     owner_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=True)  # NULL = shared (seeded), set = private to that user
     raw_description: Mapped[str] = mapped_column(Text)
     parsed_requirements: Mapped[dict] = mapped_column(JSON, default=dict)  # {"required_skills": [...], ...}

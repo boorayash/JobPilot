@@ -58,6 +58,9 @@ class ResetPasswordRequest(BaseModel):
     token: str
     new_password: NewPassword
 
+class AccessTokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
 
 class RefreshRequest(BaseModel):
     refresh_token: str

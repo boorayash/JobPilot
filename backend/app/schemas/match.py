@@ -38,6 +38,8 @@ class DiscoveredJobMatch(BaseModel):
     title: str
     company: str | None
     source: str
+    source_url: str | None = None
+    company_logo_url: str | None = None
     weighted_score: float
     similarity_score: float
     final_score: float

@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
 
     # Auth. secret_key has no default on purpose: the app refuses to start without one.
+    cookie_secure: bool = False  # set COOKIE_SECURE=true in production (HTTPS only)
     secret_key: str
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 15

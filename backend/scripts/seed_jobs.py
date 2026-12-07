@@ -37,7 +37,7 @@ BUCKETS = [
 SKIPPED = Path("data/skipped_ids.json")   # permanently unusable postings, so re-runs don't waste Groq quota
 HEADERS = {"User-Agent": "JobPilot/1.0 (college project)"}
 MAX_CHARS = int(os.getenv("SEED_MAX_CHARS", 4000))   # ~1K tokens of job text
-DELAY = int(os.getenv("SEED_DELAY", 20))             # ~3 calls/min, under the 8K tokens/min limit
+DELAY = int(os.getenv("SEED_DELAY", 15))             # ~4 calls/min, under the 8K tokens/min limit
 MAX_PER_RUN = int(os.getenv("SEED_MAX_PER_RUN", 70)) # keeps one run under the 200K tokens/day limit
 MAX_CONSEC_FAILS = 3
 BACKOFF = 45
@@ -65,27 +65,38 @@ def looks_english(text: str) -> bool:
     return t.count(" the ") + t.count(" and ") + t.count(" with ") >= 5
 
 
-def norm(source, ext_id, title, company, desc_html, url):
+def _https(*vals):
+    """First usable https URL, else None. RemoteOK sends '' when there is no logo."""
+    for v in vals:
+        if isinstance(v, str) and v.startswith("https://"):
+            return v
+    return None
+
+
+def norm(source, ext_id, title, company, desc_html, url, logo=None):
     return {
         "source": source, "ext_id": str(ext_id),
         "title": (title or "").strip(), "company": (company or "").strip(),
         "description": html_to_text(desc_html), "url": url or None,
+        "logo_url": logo,
     }
 
 
 def from_remotive(c: httpx.Client):
     r = c.get("https://remotive.com/api/remote-jobs")
     r.raise_for_status()
-    return [norm("remotive", j["id"], j["title"], j["company_name"], j["description"], j["url"])
-            for j in r.json()["jobs"]]
+    return [norm("remotive", j["id"], j["title"], j["company_name"], j["description"], j["url"],
+             _https(j.get("company_logo"), j.get("company_logo_url")))
+        for j in r.json()["jobs"]]
 
 
 def from_remoteok(c: httpx.Client):
     r = c.get("https://remoteok.com/api")
     r.raise_for_status()
     # element 0 is metadata/legal text, not a job
-    return [norm("remoteok", j["id"], j["position"], j["company"], j["description"], j.get("url"))
-            for j in r.json()[1:] if j.get("position")]
+    return [norm("remoteok", j["id"], j["position"], j["company"], j["description"], j.get("url"),
+             _https(j.get("logo"), j.get("company_logo")))
+        for j in r.json()[1:] if j.get("position")]
 
 
 def from_arbeitnow(c: httpx.Client, pages: int = 5):
@@ -176,8 +187,14 @@ async def ingest() -> None:
                 select(Job).where(Job.title == j["title"], Job.company == j["company"], Job.source == j["source"])
             )
             if existing:
+                changed = False
                 if not existing.source_url and j["url"]:
                     existing.source_url = j["url"]
+                    changed = True
+                if not existing.company_logo_url and j.get("logo_url"):
+                    existing.company_logo_url = j["logo_url"]
+                    changed = True
+                if changed:
                     await db.commit()
                 continue
 
@@ -205,6 +222,7 @@ async def ingest() -> None:
                 company=j["company"],
                 source=j["source"],
                 source_url=j["url"],
+                company_logo_url=j.get("logo_url"),
                 raw_description=text,
                 parsed_requirements=parsed.model_dump(),
                 embedding=vector,

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
 from app.core.constants import PREDEFINED_ROLES
+from app.core.config import settings
 from app.core.rate_limit import AUTH_ENDPOINT_LIMIT, limiter
 from app.core.security import (
     DUMMY_HASH,
@@ -22,13 +23,12 @@ from app.core.security import (
 from app.db.session import get_db
 from app.models.models import User
 from app.schemas.auth import (
+    AccessTokenResponse,
     EmailRequest,
     LoginRequest,
     MessageResponse,
-    RefreshRequest,
     ResetPasswordRequest,
     SignupRequest,
-    TokenResponse,
     UpdatePreferredRolesRequest,
     UserResponse,
     VerifyEmailRequest,
@@ -45,10 +45,15 @@ async def _get_user_by_email(db: AsyncSession, email: str) -> User | None:
     return await db.scalar(select(User).where(User.email == email))
 
 
-def _token_pair(user_id: str) -> TokenResponse:
-    return TokenResponse(
-        access_token=create_access_token(user_id),
-        refresh_token=create_refresh_token(user_id),
+REFRESH_COOKIE = "refresh_token"
+COOKIE_PATH = "/api/auth"  # the browser sends this cookie only to auth endpoints
+
+
+def _set_refresh_cookie(response: Response, user_id: str) -> None:
+    response.set_cookie(
+        REFRESH_COOKIE, create_refresh_token(user_id),
+        max_age=settings.refresh_token_expire_days * 86400,
+        httponly=True, secure=settings.cookie_secure, samesite="lax", path=COOKIE_PATH,
     )
 
 
@@ -112,35 +117,50 @@ async def resend_verification(
     return MessageResponse(message="If that account exists and is unverified, a new verification email has been sent.")
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post("/login", response_model=AccessTokenResponse)
 @limiter.limit(AUTH_ENDPOINT_LIMIT)
-async def login(request: Request, payload: LoginRequest, db: AsyncSession = Depends(get_db)):
+async def login(request: Request, response: Response, payload: LoginRequest, db: AsyncSession = Depends(get_db)):
     user = await _get_user_by_email(db, payload.email)
-
-    # Always run one hash verification, even for unknown emails (see DUMMY_HASH).
     valid = await run_in_threadpool(
         verify_password, payload.password, user.hashed_password if user else DUMMY_HASH
     )
     if user is None or not valid:
-        raise HTTPException(401, "Invalid email or password")  # one message for both cases
-
+        raise HTTPException(401, "Invalid email or password")
     if not user.is_verified:
         raise HTTPException(403, "Please verify your email before logging in")
 
-    return _token_pair(user.id)
+    _set_refresh_cookie(response, user.id)
+    return AccessTokenResponse(access_token=create_access_token(user.id))
 
 
-@router.post("/refresh", response_model=TokenResponse)
-async def refresh(payload: RefreshRequest, db: AsyncSession = Depends(get_db)):
+@router.post("/refresh", response_model=AccessTokenResponse)
+async def refresh(request: Request, response: Response, db: AsyncSession = Depends(get_db)):
+    # A custom header can't be sent by a cross-site form or image, so this blocks CSRF.
+    if request.headers.get("X-Requested-With") != "JobPilot":
+        raise HTTPException(403, "Missing required header")
+    token = request.cookies.get(REFRESH_COOKIE)
+    if not token:
+        raise HTTPException(401, "Not logged in")
     try:
-        data = decode_token(payload.refresh_token, "refresh")
+        data = decode_token(token, "refresh")
     except TokenError:
         raise HTTPException(401, "Invalid or expired refresh token")
 
     user = await db.get(User, data["sub"])
     if user is None:
         raise HTTPException(401, "Invalid or expired refresh token")
-    return _token_pair(user.id)
+
+    _set_refresh_cookie(response, user.id)  # rotate: a fresh 7 days on every refresh
+    return AccessTokenResponse(access_token=create_access_token(user.id))
+
+
+@router.post("/logout", response_model=MessageResponse)
+async def logout(response: Response):
+    response.delete_cookie(
+        REFRESH_COOKIE, path=COOKIE_PATH,
+        httponly=True, secure=settings.cookie_secure, samesite="lax",
+    )
+    return MessageResponse(message="Logged out.")
 
 
 @router.post("/forgot-password", response_model=MessageResponse)
