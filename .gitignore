@@ -1,0 +1,16 @@
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+.env
+venv/
+docs/
+backend/data/
+__pycache__/
+node_modules/
+dist/
+.mcp.json
+.claude/
+.gemini/
+graft/
+.ignore
+AGENTS.md
+GEMINI.md
