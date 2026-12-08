@@ -10,6 +10,7 @@ import ResetPassword from "./pages/ResetPassword"
 import ForgotPassword from "./pages/ForgotPassword"
 import Resumes from "@/pages/Resumes"
 import { useResumes } from "@/features/resumes/api"
+import Discover from "./pages/Discover"
 
 function Spinner() {
   return (
@@ -53,7 +54,7 @@ export default function App() {
       <Route element={<RequireAuth />}>
       <Route path="/" element={<Landing />} />
         <Route element={<AppShell />}>
-          <Route path="/discover" element={<ComingSoon title="Discover" />} />
+          <Route path="/discover" element={<Discover />} />
           <Route path="/resumes" element={<Resumes />} />
           <Route path="/ats" element={<ComingSoon title="ATS Analyzer" />} />
           <Route path="/interview" element={<ComingSoon title="Interview Prep" />} />
