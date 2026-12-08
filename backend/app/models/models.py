@@ -85,3 +85,13 @@ class ATSReport(Base):
     score: Mapped[float] = mapped_column(Float)
     report: Mapped[dict] = mapped_column(JSON, default=dict)  # checks, keywords, suggestions
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+class InterviewSession(Base):
+    __tablename__ = "interview_sessions"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    job_id: Mapped[str] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), index=True)
+    questions: Mapped[list] = mapped_column(JSON, default=list)  # [{id, text, kind, skill, key_points}]
+    answers: Mapped[dict] = mapped_column(JSON, default=dict)    # {question_id: {question_id, answer, evaluation}}
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

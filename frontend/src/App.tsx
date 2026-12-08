@@ -12,6 +12,7 @@ import Resumes from "@/pages/Resumes"
 import { useResumes } from "@/features/resumes/api"
 import Discover from "./pages/Discover"
 import ATS from "./pages/ATS"
+import Interview from "./pages/Interview"
 
 function Spinner() {
   return (
@@ -58,7 +59,7 @@ export default function App() {
           <Route path="/discover" element={<Discover />} />
           <Route path="/resumes" element={<Resumes />} />
           <Route path="/ats" element={<ATS />} />
-          <Route path="/interview" element={<ComingSoon title="Interview Prep" />} />
+          <Route path="/interview" element={<Interview />} />
           <Route path="/insights" element={<ComingSoon title="Insights" />} />
           <Route path="/agent" element={<ComingSoon title="Career Agent" />} />
         </Route>

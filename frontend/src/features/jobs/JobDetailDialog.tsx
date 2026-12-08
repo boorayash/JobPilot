@@ -9,6 +9,7 @@ import { ApiError } from "@/lib/api"
 import { safeHttpUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { AtsCard } from "../ats/AtsCard"
+import { InterviewCard } from "../interview/InterviewCard"
 
 const pct = (n: number) => Math.round(n * 100)
 
@@ -166,10 +167,7 @@ function Body({ data }: { data: JobDetailData }) {
         <aside className="flex flex-col gap-4">
           <AtsCard jobId={data.job.id} resumeId={data.match.resume.id} />
 
-          <section className="flex flex-col gap-2 rounded-[18px] border border-border bg-card p-4">
-            <h2 className="text-[15px] font-semibold">Interview prep</h2>
-            <p className="text-xs text-muted-foreground">Practice questions generated from this posting. Coming soon.</p>
-          </section>
+          <InterviewCard jobId={data.job.id} />
 
           {sr && (
             <section className="rounded-[18px] border border-border bg-card p-4 text-[13px] text-muted-foreground">
