@@ -98,7 +98,7 @@ function CheckInbox() {
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        Not there? Check spam. You can request up to 5 emails every 15 minutes.
+        Not there? Check spam.
       </p>
       <Link to="/signup" className="text-[13px] font-semibold">
         Use a different email

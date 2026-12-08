@@ -5,6 +5,8 @@ import { Logo } from "../components/Logo"
 const PROMPTS: Record<string, [string, string, string]> = {
   "/login": ["New to JobPilot?", "Sign up", "/signup"],
   "/signup": ["Already have an account?", "Log in", "/login"],
+  "/forgot-password": ["Remembered it?", "Log in", "/login"],
+  "/reset-password": ["Remembered it?", "Log in", "/login"],
 }
 
 function SampleCard(props: { company: string; title: string; pct: number; skills: string; bar: number }) {

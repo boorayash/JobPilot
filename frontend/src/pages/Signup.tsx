@@ -6,15 +6,8 @@ import { Input } from "../components/ui/input"
 import { Label } from "../components/ui/label"
 import { signup } from "../features/auth/api"
 import { ApiError } from "../lib/api"
-import { cn } from "@/lib/utils"
-
-const RULES: [string, (p: string) => boolean][] = [
-  ["8+ characters", (p) => p.length >= 8],
-  ["Uppercase", (p) => /[A-Z]/.test(p)],
-  ["Lowercase", (p) => /[a-z]/.test(p)],
-  ["A number", (p) => /\d/.test(p)],
-  ["A special character", (p) => /[^A-Za-z0-9]/.test(p)],
-]
+import { PasswordRules } from "@/components/PasswordRules"
+import { passwordOk } from "@/lib/passwordRules"
 
 export default function Signup() {
   const [email, setEmail] = useState("")
@@ -22,7 +15,7 @@ export default function Signup() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
-  const allPass = RULES.every(([, test]) => test(password))
+  const allPass = passwordOk(password)
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -63,13 +56,7 @@ export default function Signup() {
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="password">Password</Label>
         <PasswordInput id="password" value={password} onChange={setPassword} autoComplete="new-password" />
-        <ul className="mt-1 flex flex-wrap gap-x-3.5 gap-y-1">
-          {RULES.map(([label, test]) => (
-            <li key={label} className={cn("text-xs", test(password) ? "text-success" : "text-muted-foreground")}>
-              <span aria-hidden="true">{test(password) ? "✓" : "–"}</span> {label}
-            </li>
-          ))}
-        </ul>
+        <PasswordRules password={password} />
       </div>
 
       {error && (

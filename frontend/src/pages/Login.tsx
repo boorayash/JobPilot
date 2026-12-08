@@ -13,7 +13,7 @@ export default function Login() {
   const [error, setError] = useState<ApiError | string | null>(null)
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
-  const from = (useLocation().state as { from?: string } | null)?.from ?? "/discover"
+  const from = (useLocation().state as { from?: string } | null)?.from ?? "/"
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()

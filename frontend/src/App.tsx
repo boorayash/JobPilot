@@ -6,6 +6,10 @@ import Login from "@/pages/Login"
 import Signup from "@/pages/Signup"
 import VerifyEmail from "@/pages/VerifyEmail"
 import { useAuth } from "@/stores/auth"
+import ResetPassword from "./pages/ResetPassword"
+import ForgotPassword from "./pages/ForgotPassword"
+import Resumes from "@/pages/Resumes"
+import { useResumes } from "@/features/resumes/api"
 
 function Spinner() {
   return (
@@ -26,7 +30,7 @@ function RequireAuth() {
 function PublicOnly() {
   const status = useAuth((s) => s.status)
   if (status === "loading") return <Spinner />
-  if (status === "authed") return <Navigate to="/discover" replace />
+  if (status === "authed") return <Navigate to="/" replace />
   return <Outlet />
 }
 
@@ -37,6 +41,8 @@ export default function App() {
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
         </Route>
       </Route>
 
@@ -45,9 +51,10 @@ export default function App() {
       </Route>
 
       <Route element={<RequireAuth />}>
+      <Route path="/" element={<Landing />} />
         <Route element={<AppShell />}>
           <Route path="/discover" element={<ComingSoon title="Discover" />} />
-          <Route path="/resumes" element={<ComingSoon title="Resumes" />} />
+          <Route path="/resumes" element={<Resumes />} />
           <Route path="/ats" element={<ComingSoon title="ATS Analyzer" />} />
           <Route path="/interview" element={<ComingSoon title="Interview Prep" />} />
           <Route path="/insights" element={<ComingSoon title="Insights" />} />
@@ -55,7 +62,14 @@ export default function App() {
         </Route>
       </Route>
 
-      <Route path="*" element={<Navigate to="/discover" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
+}
+
+// The one place that decides where a logged-in user starts.
+function Landing() {
+  const { data, isLoading } = useResumes()
+  if (isLoading) return <Spinner />
+  return <Navigate to={data && data.length === 0 ? "/resumes" : "/discover"} replace />
 }

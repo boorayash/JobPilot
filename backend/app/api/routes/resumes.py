@@ -178,7 +178,12 @@ async def delete_resume(
     total_count = await db.scalar(
         select(func.count()).select_from(Candidate).where(Candidate.user_id == current_user.id)
     )
-    if target.is_active and (total_count or 0) > 1:
+    if (total_count or 0) <= 1:
+        raise HTTPException(
+            400,
+            "You need at least one resume. Upload another before deleting this one.",
+        )
+    if target.is_active:
         raise HTTPException(
             400,
             "Cannot delete your active resume. Activate another resume first.",
