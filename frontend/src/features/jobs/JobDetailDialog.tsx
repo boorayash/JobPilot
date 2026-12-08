@@ -8,20 +8,28 @@ import { useJobDetail, type JobDetailData } from "@/features/jobs/api"
 import { ApiError } from "@/lib/api"
 import { safeHttpUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
+import { AtsCard } from "../ats/AtsCard"
 
 const pct = (n: number) => Math.round(n * 100)
 
-function Bar({ label, weight, value, color }: { label: string; weight: number; value: number; color: string }) {
+function Bar({ label, weight, value, color }: { label: string; weight: number; value: number | null; color: string }) {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between text-[13px]">
         <span>
-          {label} <span className="text-muted-foreground">· counts for {pct(weight)}%</span>
+          {label}{" "}
+          <span className="text-muted-foreground">
+            · {value === null ? "not counted" : `counts for ${pct(weight)}%`}
+          </span>
         </span>
-        <span className="font-semibold">{pct(value)}%</span>
+        <span className={cn("font-semibold", value === null && "font-normal text-muted-foreground")}>
+          {value === null ? "Not stated" : `${pct(value)}%`}
+        </span>
       </div>
       <div className="h-2 rounded-full bg-secondary">
-        <div className="h-2 origin-left animate-grow rounded-full" style={{ width: `${pct(value)}%`, background: color }} />
+        {value !== null && (
+          <div className="h-2 origin-left animate-grow rounded-full" style={{ width: `${pct(value)}%`, background: color }} />
+        )}
       </div>
     </div>
   )
@@ -99,17 +107,19 @@ function Body({ data }: { data: JobDetailData }) {
             <div>
               <h2 className="text-[15px] font-semibold">Why this score</h2>
               <p className="mt-1 text-xs text-muted-foreground">
-                Final score = {pct(w.skills)}% skills overlap + {pct(w.experience)}% experience fit + {pct(w.similarity)}%
-                semantic similarity. Matched with <strong className="text-foreground">{match.resume.name}</strong>.
+                {match.breakdown.experience_fit === null
+                    ? `This posting doesn't state experience, so only skills overlap and semantic similarity count, weighted ${pct(w.skills)}:${pct(w.similarity)}. `
+                    : `Final score = ${pct(w.skills)}% skills overlap + ${pct(w.experience)}% experience fit + ${pct(w.similarity)}% semantic similarity. `}
+                Matched with <strong className="text-foreground">{match.resume.name}</strong>.
               </p>
             </div>
             <Bar label="Skills overlap" weight={w.skills} value={match.breakdown.skills_overlap} color={t.color} />
             <Bar label="Experience fit" weight={w.experience} value={match.breakdown.experience_fit} color={t.color} />
             <Bar label="Semantic similarity" weight={w.similarity} value={match.breakdown.similarity} color={t.color} />
-            {job.experience_years_required > 0 && (
-              <p className="text-xs text-muted-foreground">
-                Asks for {job.experience_years_required} years; your resume shows {match.candidate_years}.
-              </p>
+            {(job.experience_years_required ?? 0) > 0 && (
+                <p className="text-xs text-muted-foreground">
+                    Expects about {job.experience_years_required} years; your resume shows {match.candidate_years}.
+                </p>
             )}
           </section>
 
@@ -154,15 +164,7 @@ function Body({ data }: { data: JobDetailData }) {
         </div>
 
         <aside className="flex flex-col gap-4">
-          <section className="flex flex-col gap-3 rounded-[18px] border border-border bg-card p-4">
-            <h2 className="text-[15px] font-semibold">ATS check for this job</h2>
-            <p className="text-xs text-muted-foreground">
-              See how this resume would read to an applicant tracking system for this posting. Coming next.
-            </p>
-            <Button disabled variant="outline" className="rounded-xl">
-              Run ATS check
-            </Button>
-          </section>
+          <AtsCard jobId={data.job.id} resumeId={data.match.resume.id} />
 
           <section className="flex flex-col gap-2 rounded-[18px] border border-border bg-card p-4">
             <h2 className="text-[15px] font-semibold">Interview prep</h2>

@@ -3,7 +3,7 @@ from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy import Boolean
 from datetime import datetime
 
-from sqlalchemy import String, Text, Float, DateTime, ForeignKey, JSON
+from sqlalchemy import String, Text, Float, DateTime, ForeignKey, JSON, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from pgvector.sqlalchemy import Vector
 
@@ -74,3 +74,14 @@ class MatchResult(Base):
 
     candidate: Mapped["Candidate"] = relationship(back_populates="match_results")
     job: Mapped["Job"] = relationship(back_populates="match_results")
+
+class ATSReport(Base):
+    __tablename__ = "ats_reports"
+    __table_args__ = (UniqueConstraint("candidate_id", "job_id"),)  # one report per resume+job; reruns replace it
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    candidate_id: Mapped[str] = mapped_column(ForeignKey("candidates.id", ondelete="CASCADE"), index=True)
+    job_id: Mapped[str] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), index=True)
+    score: Mapped[float] = mapped_column(Float)
+    report: Mapped[dict] = mapped_column(JSON, default=dict)  # checks, keywords, suggestions
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

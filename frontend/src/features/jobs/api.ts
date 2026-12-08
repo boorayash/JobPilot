@@ -51,7 +51,7 @@ export type JobDetailData = {
     source_url: string | null
     company_logo_url: string | null
     is_private: boolean
-    experience_years_required: number
+    experience_years_required: number | null
     responsibilities: string[]
   }
   match: {
@@ -63,7 +63,7 @@ export type JobDetailData = {
     tier: string
     breakdown: {
       skills_overlap: number
-      experience_fit: number
+      experience_fit: number | null
       similarity: number
       weights: { skills: number; experience: number; similarity: number }
     }

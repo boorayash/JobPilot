@@ -15,6 +15,8 @@ import { ApiError } from "@/lib/api"
 import { timeAgo } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/stores/auth"
+import { FileText } from "lucide-react"
+import { PageHeader } from "@/components/PageHeader"
 
 const errText = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong. Please try again.")
 
@@ -231,19 +233,17 @@ export default function Resumes() {
 
   return (
     <div className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Resumes and roles</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            The active resume is used for matching. Roles decide which jobs show up on Discover.
-          </p>
-        </div>
+      <PageHeader
+        icon={FileText}
+        title="Resumes and roles"
+        description="The active resume is used for matching. Roles decide which jobs show up on Discover."
+      >
         {resumes && resumes.length > 0 && (
           <Button asChild className="h-10 rounded-xl font-semibold">
             <Link to="/discover">Go to Discover</Link>
           </Button>
         )}
-      </div>
+      </PageHeader>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
         <div className="flex flex-col gap-3">

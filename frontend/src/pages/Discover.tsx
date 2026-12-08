@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 import { useUi } from "@/stores/ui"
 import { PasteJobDialog } from "@/features/discover/PasteJobDialog"
 import { JobDetailDialog } from "@/features/jobs/JobDetailDialog"
+import { PageHeader } from "@/components/PageHeader"
 
 const FIRST_PAGE = 24
 const STEP = 12
@@ -53,10 +54,9 @@ export default function Discover() {
 
   if (noResumes) {
     return (
-      <div className="flex flex-col items-start gap-3">
-        <h1 className="text-xl font-semibold tracking-tight">Discover</h1>
-        <p className="text-sm text-muted-foreground">Upload a resume first so we have something to match jobs against.</p>
-        <Button asChild className="h-10 rounded-xl font-semibold">
+      <div className="flex flex-col gap-4">
+        <PageHeader icon={Compass} title="Discover" description="Upload a resume first so we have something to match jobs against." />
+        <Button asChild className="h-10 w-fit rounded-xl font-semibold">
           <Link to="/resumes">Upload a resume</Link>
         </Button>
       </div>
@@ -79,45 +79,35 @@ export default function Discover() {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* header */}
-      <div className="flex flex-wrap items-center gap-3.5">
-        <div className="flex size-10 items-center justify-center rounded-xl border border-border bg-secondary text-muted-foreground">
-          <Compass className="size-[18px]" />
-        </div>
-        <h1 className="text-xl font-semibold tracking-tight">Discover</h1>
-
-        <div className="ml-auto flex items-center gap-3">
-          {mode === "active" && list ? (
-            <>
-              <label htmlFor="resume" className="text-xs text-muted-foreground">
-                Matching with
-              </label>
-              <select
-                id="resume"
-                value={validId ?? list.find((r) => r.is_active)?.id ?? list[0]?.id}
-                onChange={(e) => filter(setResumeId)(e.target.value)}
-                className="h-9 max-w-[220px] rounded-[10px] border border-input bg-background px-3 text-[13px] font-semibold [color-scheme:dark]"
-              >
-                {list.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                    {r.is_active ? " (active)" : ""}
-                  </option>
-                ))}
-              </select>
-            </>
-          ) : (
-            <span className="text-xs text-muted-foreground">
-              Best score across {data?.resumes_considered ?? list?.length ?? 0} resumes
-            </span>
-          )}
-          <Button className="h-10 rounded-[10px] font-semibold" onClick={() => setPasteOpen(true)}>
-            Paste a job
-          </Button>
-        </div>
-      </div>
-
-      <div className="-mx-4 h-px bg-border sm:-mx-6 md:-mx-7" />
+      <PageHeader icon={Compass} title="Discover">
+        {mode === "active" && list ? (
+          <>
+            <label htmlFor="resume" className="text-xs text-muted-foreground">
+              Matching with
+            </label>
+            <select
+              id="resume"
+              value={validId ?? list.find((r) => r.is_active)?.id ?? list[0]?.id}
+              onChange={(e) => filter(setResumeId)(e.target.value)}
+              className="h-9 max-w-[220px] rounded-[10px] border border-input bg-background px-3 text-[13px] font-semibold [color-scheme:dark]"
+            >
+              {list.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                  {r.is_active ? " (active)" : ""}
+                </option>
+              ))}
+            </select>
+          </>
+        ) : (
+          <span className="text-xs text-muted-foreground">
+            Best score across {data?.resumes_considered ?? list?.length ?? 0} resumes
+          </span>
+        )}
+        <Button className="h-10 rounded-[10px] font-semibold" onClick={() => setPasteOpen(true)}>
+          Paste a job
+        </Button>
+      </PageHeader>
 
       {/* tabs, search, view */}
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border">

@@ -5,7 +5,7 @@ from slowapi import _rate_limit_exceeded_handler
 # from app.api.routes import health, resumes, jobs, matches
 from app.core.config import settings
 from app.core.rate_limit import limiter
-from app.api.routes import health, resumes, jobs, matches, auth
+from app.api.routes import health, resumes, jobs, matches, auth, ats
 from app.core.errors import register_exception_handlers
 # from app.api.routes import health, resumes, jobs
 
@@ -27,6 +27,7 @@ app.include_router(health.router, prefix="/api", tags=["health"])
 app.include_router(resumes.router, prefix="/api", tags=["resumes"])
 app.include_router(jobs.router, prefix="/api", tags=["jobs"])
 app.include_router(matches.router, prefix="/api", tags=["matches"])
+app.include_router(ats.router, prefix="/api", tags=["ats"])
 
 @app.get("/")
 async def root():
