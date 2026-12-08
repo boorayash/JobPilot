@@ -61,6 +61,7 @@ async def create_match(
     scored = score_pair(
         resume.skills, resume.experience_years, candidate.embedding,
         requirements.required_skills, requirements.experience_years_required, job.embedding,
+        job_title=job.title,
     )
 
     # One stored row per (resume, job): replace instead of piling up duplicates.
@@ -154,6 +155,7 @@ def _rank_jobs(job_rows: list, resumes: list[_Resume], base: _Resume | None, mod
                 score_pair(
                     r.skills, r.years, r.embedding,
                     req.required_skills, req.experience_years_required, job.embedding,
+                    job_title=job.title,
                 ),
             )
             for r in resumes

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { Compass, Search } from "lucide-react"
 import { Segmented } from "@/components/Segmented"
 import { Button } from "@/components/ui/button"
@@ -11,6 +11,7 @@ import { ApiError } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { useUi } from "@/stores/ui"
 import { PasteJobDialog } from "@/features/discover/PasteJobDialog"
+import { JobDetailDialog } from "@/features/jobs/JobDetailDialog"
 
 const FIRST_PAGE = 24
 const STEP = 12
@@ -44,6 +45,11 @@ export default function Discover() {
     set(v)
     setLimit(FIRST_PAGE)
   }
+  const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
+  const location = useLocation()
+  // Back to where you were; if the page was opened straight on a job link, just clear it.
+  const closeJob = () => (location.key !== "default" ? navigate(-1) : setParams({}, { replace: true }))
 
   if (noResumes) {
     return (
@@ -294,6 +300,7 @@ export default function Discover() {
         </div>
       )}
         <PasteJobDialog open={pasteOpen} onOpenChange={setPasteOpen} resume={pasteResume && { id: pasteResume.id, name: pasteResume.name }} />
+        <JobDetailDialog jobId={params.get("job")} resumeId={params.get("resume")} onClose={closeJob} />
     </div>
   )
 }

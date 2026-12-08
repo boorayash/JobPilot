@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { api, ApiError } from "@/lib/api"
 
 type Parsed = { title?: string | null; company?: string | null }
@@ -37,5 +37,47 @@ export function usePasteJob() {
       }
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["discover"] }),
+  })
+}
+
+export type JobSkill = { name: string; have: boolean }
+
+export type JobDetailData = {
+  job: {
+    id: string
+    title: string
+    company: string | null
+    source: string
+    source_url: string | null
+    company_logo_url: string | null
+    is_private: boolean
+    experience_years_required: number
+    responsibilities: string[]
+  }
+  match: {
+    resume: { id: string; name: string }
+    candidate_years: number
+    weighted_score: number
+    similarity_score: number
+    final_score: number
+    tier: string
+    breakdown: {
+      skills_overlap: number
+      experience_fit: number
+      similarity: number
+      weights: { skills: number; experience: number; similarity: number }
+    }
+    required_skills: JobSkill[]
+    preferred_skills: JobSkill[]
+    suggested_resume: { id: string; name: string; final_score: number; tier: string } | null
+  }
+}
+
+export function useJobDetail(jobId: string | null, resumeId: string | null) {
+  const qs = resumeId ? `?resume_id=${encodeURIComponent(resumeId)}` : ""
+  return useQuery({
+    queryKey: ["job", jobId, resumeId],
+    queryFn: () => api<JobDetailData>(`/jobs/${jobId}${qs}`),
+    enabled: !!jobId,
   })
 }

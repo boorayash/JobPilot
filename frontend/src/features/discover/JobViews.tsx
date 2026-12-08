@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react"
+import { Link } from "react-router-dom"
 import { CompanyAvatar } from "@/components/CompanyAvatar"
 import { sourceLabel, tierStyle } from "@/features/discover/meta"
 import type { DiscoveredJob } from "@/features/discover/api"
@@ -14,7 +15,7 @@ function OpenButton({ job }: { job: DiscoveredJob }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Open ${job.title} on ${sourceLabel(job.source)}`}
-      className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-input bg-secondary text-foreground hover:bg-accent"
+      className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-input bg-secondary text-foreground hover:bg-accent relative z-10"
     >
       <ArrowUpRight className="size-3.5" />
     </a>
@@ -23,6 +24,7 @@ function OpenButton({ job }: { job: DiscoveredJob }) {
 
 export function JobCard({ job, index = 0 }: { job: DiscoveredJob; index?: number }) {
   const t = tierStyle(job.tier)
+  const to = { search: `?job=${job.job_id}&resume=${job.matched_resume.id}` }
   const pct = Math.round(job.final_score * 100)
   const filled = Math.min(5, Math.round(pct / 20))
   const { strong, missing } = job.strong_matches
@@ -36,15 +38,15 @@ export function JobCard({ job, index = 0 }: { job: DiscoveredJob; index?: number
   return (
         <article
             style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
-            className="flex animate-rise flex-col gap-3.5 rounded-[18px] border border-border bg-card p-4 transition-colors duration-150 hover:border-input"
+            className="flex animate-rise flex-col gap-3.5 rounded-[18px] border border-border bg-card p-4 transition-colors duration-150 hover:border-input relative"
         >
       <div className="flex items-center gap-3">
         <CompanyAvatar name={company} logoUrl={job.company_logo_url} size={42} />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[11px] uppercase tracking-wider text-muted-foreground">{company}</div>
-          <div className="truncate text-sm font-semibold" title={job.title}>
+          <Link to={to} title={job.title} className="block truncate text-sm font-semibold after:absolute after:inset-0 after:content-['']">
             {job.title}
-          </div>
+          </Link>
         </div>
         <OpenButton job={job} />
       </div>
@@ -112,6 +114,7 @@ export function JobCard({ job, index = 0 }: { job: DiscoveredJob; index?: number
 
 export function JobRow({ job, index = 0 }: { job: DiscoveredJob; index?: number }) {
   const t = tierStyle(job.tier)
+  const to = { search: `?job=${job.job_id}&resume=${job.matched_resume.id}` }
   const pct = Math.round(job.final_score * 100)
   const { strong, missing } = job.strong_matches
   const url = safeHttpUrl(job.source_url)
@@ -119,7 +122,7 @@ export function JobRow({ job, index = 0 }: { job: DiscoveredJob; index?: number 
   return (
         <article
          style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
-         className="flex animate-rise flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-border bg-card px-4 py-3 transition-colors duration-150 hover:border-input"
+         className="flex animate-rise flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-border bg-card px-4 py-3 transition-colors duration-150 hover:border-input relative"
         >
       <div
         className="flex size-[46px] shrink-0 items-center justify-center rounded-full"
@@ -129,13 +132,13 @@ export function JobRow({ job, index = 0 }: { job: DiscoveredJob; index?: number 
       </div>
 
       <div className="min-w-0 basis-full sm:w-[230px] sm:shrink-0 sm:basis-auto">
-        <div className="truncate text-sm font-semibold" title={job.title}>
-          {job.title}
-        </div>
+          <Link to={to} title={job.title} className="block truncate text-sm font-semibold after:absolute after:inset-0 after:content-['']">
+            {job.title}
+          </Link>
         <div className="text-xs text-muted-foreground">
           {job.company ?? "Unknown company"} ·{" "}
           {url ? (
-            <a href={url} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
+            <a href={url} target="_blank" rel="noopener noreferrer" className="hover:text-foreground relative z-10">
               via {sourceLabel(job.source)} ↗
             </a>
           ) : (
