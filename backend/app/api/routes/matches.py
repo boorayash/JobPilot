@@ -233,7 +233,9 @@ async def discover_matches(
         or_(Job.owner_id.is_(None), Job.owner_id == current_user.id),
     )
     if role_filter_applied:
-        query = query.where(_role_title_filter(current_user.preferred_roles))
+        query = query.where(
+            or_(Job.owner_id == current_user.id, _role_title_filter(current_user.preferred_roles))
+        )
     job_rows = (await db.execute(query)).all()
 
     matches = await run_in_threadpool(_rank_jobs, job_rows, resumes, base, mode)

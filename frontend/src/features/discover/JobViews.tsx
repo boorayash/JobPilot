@@ -21,7 +21,7 @@ function OpenButton({ job }: { job: DiscoveredJob }) {
   )
 }
 
-export function JobCard({ job }: { job: DiscoveredJob }) {
+export function JobCard({ job, index = 0 }: { job: DiscoveredJob; index?: number }) {
   const t = tierStyle(job.tier)
   const pct = Math.round(job.final_score * 100)
   const filled = Math.min(5, Math.round(pct / 20))
@@ -34,7 +34,10 @@ export function JobCard({ job }: { job: DiscoveredJob }) {
   const company = job.company ?? "Unknown company"
 
   return (
-    <article className="flex flex-col gap-3.5 rounded-[18px] border border-border bg-card p-4">
+        <article
+            style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
+            className="flex animate-rise flex-col gap-3.5 rounded-[18px] border border-border bg-card p-4 transition-colors duration-150 hover:border-input"
+        >
       <div className="flex items-center gap-3">
         <CompanyAvatar name={company} logoUrl={job.company_logo_url} size={42} />
         <div className="min-w-0 flex-1">
@@ -68,7 +71,7 @@ export function JobCard({ job }: { job: DiscoveredJob }) {
         <span className="flex items-center gap-2.5">
           <span className="h-1.5 w-[84px] rounded-full bg-secondary">
             <span
-              className={cn("block h-1.5 rounded-full", t.bar)}
+              className={cn("block h-1.5 origin-left animate-grow rounded-full", t.bar)}
               style={{ width: `${total ? (strong.length / total) * 100 : 0}%` }}
             />
           </span>
@@ -107,14 +110,17 @@ export function JobCard({ job }: { job: DiscoveredJob }) {
   )
 }
 
-export function JobRow({ job }: { job: DiscoveredJob }) {
+export function JobRow({ job, index = 0 }: { job: DiscoveredJob; index?: number }) {
   const t = tierStyle(job.tier)
   const pct = Math.round(job.final_score * 100)
   const { strong, missing } = job.strong_matches
   const url = safeHttpUrl(job.source_url)
 
   return (
-    <article className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-border bg-card px-4 py-3">
+        <article
+         style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
+         className="flex animate-rise flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-border bg-card px-4 py-3 transition-colors duration-150 hover:border-input"
+        >
       <div
         className="flex size-[46px] shrink-0 items-center justify-center rounded-full"
         style={{ background: `conic-gradient(${t.color} ${Math.round(pct * 3.6)}deg, var(--secondary) 0)` }}

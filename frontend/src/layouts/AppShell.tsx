@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { NavLink, Outlet, useNavigate } from "react-router-dom"
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { BarChart3, Bot, Compass, FileText, LogOut, Menu, MessagesSquare, ScanSearch, X } from "lucide-react"
 import { Logo } from "../components/Logo"
 import { logout } from "../features/auth/api"
@@ -20,6 +20,7 @@ const TOOLS = [
 
 export default function AppShell() {
   const [open, setOpen] = useState(false)
+  const { pathname } = useLocation()
   const navigate = useNavigate()
   const user = useAuth((s) => s.user)
 
@@ -99,7 +100,9 @@ export default function AppShell() {
       </aside>
 
       <main className="min-w-0 flex-1 overflow-auto rounded-3xl border border-border bg-panel p-4 sm:p-6 md:px-7">
-        <Outlet />
+        <div key={pathname} className="animate-rise">
+          <Outlet />
+        </div>
       </main>
     </div>
   )

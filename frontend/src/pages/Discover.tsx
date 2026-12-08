@@ -10,6 +10,7 @@ import { useResumes } from "@/features/resumes/api"
 import { ApiError } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { useUi } from "@/stores/ui"
+import { PasteJobDialog } from "@/features/discover/PasteJobDialog"
 
 const FIRST_PAGE = 24
 const STEP = 12
@@ -25,6 +26,7 @@ export default function Discover() {
   const [limit, setLimit] = useState(FIRST_PAGE)
   const [tab, setTab] = useState<string | null>(null)
   const [query, setQuery] = useState("")
+  const [pasteOpen, setPasteOpen] = useState(false)
 
   const list = resumes.data
   const noResumes = list?.length === 0
@@ -34,6 +36,8 @@ export default function Discover() {
     !!list && !noResumes,
   )
   const data = discover.data
+  const pasteTargetId = validId ?? list?.find((r) => r.is_active)?.id ?? list?.[0]?.id
+  const pasteResume = list?.find((r) => r.id === pasteTargetId) ?? null
 
   // Filters change what the server returns, so start from the first page again.
   const filter = <T,>(set: (v: T) => void) => (v: T) => {
@@ -101,6 +105,9 @@ export default function Discover() {
               Best score across {data?.resumes_considered ?? list?.length ?? 0} resumes
             </span>
           )}
+          <Button className="h-10 rounded-[10px] font-semibold" onClick={() => setPasteOpen(true)}>
+            Paste a job
+          </Button>
         </div>
       </div>
 
@@ -245,8 +252,12 @@ export default function Discover() {
             view === "cards" ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-3" : "flex flex-col gap-2.5",
           )}
         >
-          {items.map((m) =>
-            view === "cards" ? <JobCard key={m.job_id} job={m} /> : <JobRow key={m.job_id} job={m} />,
+        {items.map((m, i) =>
+            view === "cards" ? (
+              <JobCard key={m.job_id} job={m} index={i} />
+            ) : (
+              <JobRow key={m.job_id} job={m} index={i} />
+            ),
           )}
         </div>
       )}
@@ -282,6 +293,7 @@ export default function Discover() {
           )}
         </div>
       )}
+        <PasteJobDialog open={pasteOpen} onOpenChange={setPasteOpen} resume={pasteResume && { id: pasteResume.id, name: pasteResume.name }} />
     </div>
   )
 }
